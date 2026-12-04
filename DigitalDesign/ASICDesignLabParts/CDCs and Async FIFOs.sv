@@ -12,7 +12,7 @@ module async_fifo #(
 
     input logic out_valid,
     output logic out_ready,
-    output logic [DATA_W-1:0] r_data,
+    output logic [DATA_W-1:0] r_data
 );
 
 localparam ADDR_W = $clog2(FIFO_DEPTH);
@@ -24,14 +24,16 @@ logic [ADDR_W:0] r2w_ptr_gray, r2w_ptr_gray_sync1;
 logic [ADDR_W:0] w2r_ptr_gray, w2r_ptr_gray_sync1;
 logic full, empty;
 
-assign w_ptr_bin_next = wptr_bin + (in_valid && in_ready ? 1'b1 : 1'b0);
+assign w_ptr_bin_next = w_ptr_bin + (in_valid && in_ready ? 1'b1 : 1'b0);
 assign w_ptr_gray_next = w_ptr_bin_next ^ (w_ptr_bin_next >> 1);
 
-assign in_ready = {~r2w_ptr_gray[ADDR_W:ADDR_W-1], r2w_ptr_gray[ADDR_W-2:0]};
+assign full = (w_ptr_gray[ADDR_W:ADDR_W-1] != r2w_ptr_gray[ADDR_W:ADDR_W-1]) &&
+               (w_ptr_gray[ADDR_W-2:0] == r2w_ptr_gray[ADDR_W-2:0]);
+assign in_ready = ~full;
 
 always_ff @(posedge wclk or negedge rst_n) begin
     if (!rst_n) begin
-        w_ptr_bin <= 1'0;
+        w_ptr_bin <= 1'b0;
         w_ptr_gray <= 1'b0;
     end else if (in_valid && in_ready) begin
         mem[w_ptr_bin[ADDR_W-1:0]] <= w_data;
@@ -50,8 +52,9 @@ always_ff @(posedge wclk or negedge rst_n) begin
     end
 end
 
+assign empty = r_ptr_gray [ADDR_W:0] == w2r_ptr_gray [ADDR_W:0];
+assign out_valid = !empty;
 assign r_data = mem[r_ptr_bin[ADDR_W-1:0]];
-assign out_valid = (r_ptr_gray != w2r_ptr_gray);
 
 assign r_ptr_bin_next = r_ptr_bin + (out_valid && out_ready ? 1'b1 : 1'b0);
 assign r_ptr_gray_next = r_ptr_bin_next ^ (r_ptr_bin_next >> 1);
@@ -119,7 +122,7 @@ module async_fifo #(
 
     input logic out_valid,
     output logic out_ready,
-    output logic [DATA_W-1:0] r_data,
+    output logic [DATA_W-1:0] r_data
 );
 
 localparam ADDR_W = $clog2(FIFO_DEPTH);
@@ -136,16 +139,18 @@ logic [ADDR_W:0] w2r_ptr_gray, w2r_ptr_gray_sync1;
 logic full, empty;
 
 //actually converting
-assign w_ptr_bin_next = wptr_bin + (in_valid && in_ready ? 1'b1 : 1'b0);
+assign w_ptr_bin_next = w_ptr_bin + (in_valid && in_ready ? 1'b1 : 1'b0);
 assign w_ptr_gray_next = w_ptr_bin_next ^ (w_ptr_bin_next >> 1);
 
 //3 things: check if full, ~full inready = 1; check lap bit, check mirror gray code bit, check rest
-assign in_ready = {~r2w_ptr_gray[ADDR_W:ADDR_W-1], r2w_ptr_gray[ADDR_W-2:0]};
+assign full = (w_ptr_gray[ADDR_W:ADDR_W-1] != r2w_ptr_gray[ADDR_W:ADDR_W-1]) &&
+               (w_ptr_gray[ADDR_W-2:0] == r2w_ptr_gray[ADDR_W-2:0]);
+assign in_ready = ~full;
 
 //writing data and assigning next pointer 
 always_ff @(posedge wclk or negedge rst_n) begin
     if (!rst_n) begin
-        w_ptr_bin <= 1'0;
+        w_ptr_bin <= 1'b0;
         w_ptr_gray <= 1'b0;
     end else if (in_valid && in_ready) begin
         mem[w_ptr_bin[ADDR_W-1:0]] <= w_data;
@@ -165,11 +170,11 @@ always_ff @(posedge wclk or negedge rst_n) begin
     end
 end
 
-//reading data
-assign r_data = mem[r_ptr_bin[ADDR_W-1:0]];
 //empty if read = write, because at same lap and position, meaning no unread items remaining
 //no need to check lap and mirror bit; just if all bits are equal, then empty
-assign out_valid = (r_ptr_gray != w2r_ptr_gray);
+assign empty = r_ptr_gray [ADDR_W:0] == w2r_ptr_gray [ADDR_W:0];
+assign out_valid = !empty;
+assign r_data = mem[r_ptr_bin[ADDR_W-1:0]];
 
 assign r_ptr_bin_next = r_ptr_bin + (out_valid && out_ready ? 1'b1 : 1'b0);
 assign r_ptr_gray_next = r_ptr_bin_next ^ (r_ptr_bin_next >> 1);

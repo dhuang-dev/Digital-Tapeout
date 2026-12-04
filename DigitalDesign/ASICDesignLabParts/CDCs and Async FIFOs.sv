@@ -27,8 +27,8 @@ logic full, empty;
 assign w_ptr_bin_next = w_ptr_bin + (in_valid && in_ready ? 1'b1 : 1'b0);
 assign w_ptr_gray_next = w_ptr_bin_next ^ (w_ptr_bin_next >> 1);
 
-assign full = (w_ptr_gray[ADDR_W:ADDR_W-1] != r2w_ptr_gray[ADDR_W:ADDR_W-1]) &&
-               (w_ptr_gray[ADDR_W-2:0] == r2w_ptr_gray[ADDR_W-2:0]);
+assign full = (w_ptr_gray_next[ADDR_W:ADDR_W-1] != r2w_ptr_gray[ADDR_W:ADDR_W-1]) &&
+               (w_ptr_gray_next[ADDR_W-2:0] == r2w_ptr_gray[ADDR_W-2:0]);
 assign in_ready = ~full;
 
 always_ff @(posedge wclk or negedge rst_n) begin
@@ -143,8 +143,8 @@ assign w_ptr_bin_next = w_ptr_bin + (in_valid && in_ready ? 1'b1 : 1'b0);
 assign w_ptr_gray_next = w_ptr_bin_next ^ (w_ptr_bin_next >> 1);
 
 //3 things: check if full, ~full inready = 1; check lap bit, check mirror gray code bit, check rest
-assign full = (w_ptr_gray[ADDR_W:ADDR_W-1] != r2w_ptr_gray[ADDR_W:ADDR_W-1]) &&
-               (w_ptr_gray[ADDR_W-2:0] == r2w_ptr_gray[ADDR_W-2:0]);
+assign full = (w_ptr_gray_next[ADDR_W:ADDR_W-1] != r2w_ptr_gray[ADDR_W:ADDR_W-1]) &&
+               (w_ptr_gray_next[ADDR_W-2:0] == r2w_ptr_gray[ADDR_W-2:0]);
 assign in_ready = ~full;
 
 //writing data and assigning next pointer 

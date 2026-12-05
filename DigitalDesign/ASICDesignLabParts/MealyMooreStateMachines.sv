@@ -40,10 +40,10 @@ always_comb begin
             if (din) next_state = S_1001;
             else next_state = S_IDLE;
         S_1001:
-            if (!din) begin
+            if (!din)
                 detect = 1'b1;
                 next_state = S_10;
-            end else begin
+            else 
                 next_state = S_10;
         default: next_state = S_IDLE, detect = 1'b0;
     endcase
@@ -88,20 +88,21 @@ always_comb begin
         S_1: 
             if (!din) next_state = S_10;
             else next_state = S_1; //stays in S1 if another 1 seen
-        S_10: begin
+        S_10: 
             if (!din) next_state = S_100;
             else next_state = S_1;
-        S_100: begin
+        S_100: 
             if (din) next_state = S_1001;
             else next_state = S_IDLE;
-        S_1001: begin
+        S_1001: 
             if (!din) next_state = S_10010;
             else next_state = S_1;
-        S_10010: begin
+        S_10010: 
             detect = 1'b1;
             next_state = S_10;
         default: next_state = S_IDLE, detect = 1'b0;
     endcase
+end
 endmodule
 
 //1.1c Parameterizable Sequence

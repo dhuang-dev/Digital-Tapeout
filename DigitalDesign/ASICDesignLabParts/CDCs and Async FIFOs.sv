@@ -102,7 +102,7 @@ endmodule
 //To solve this, we can use FIFO buffers to store data, then use handshake protocols to ensure data is sent and received properly.
 //We could also use Gray codes to change data 1 bit at a time, so tha the recieving module can sample the bus at any time.
 
-//2.4 Asynchronous FIFO
+//2.4 Asynchronous FIFOq
 //implement ASYNC FIFO like sync FIFO, but with wclk and rclk
 //must pass gray-coded pointers across clock domain thru 2FF syncrhonizers
 //then compare local pointer to stabilized gray-coded pointer

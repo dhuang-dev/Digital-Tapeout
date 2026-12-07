@@ -72,3 +72,7 @@ module tb_sync_2;
         $finish;
     end
 endmodule
+
+//all 3 SVAs passed with 0 errors
+//sync2 is a valid 2ff synchronizer, only with single bit transitions (graycodes)
+//data_in has to be stable so pulses are not missed.

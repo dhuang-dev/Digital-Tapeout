@@ -1,4 +1,4 @@
-'timescale 1ns/1ps
+`timescale 1ns/1ps
 
 module tb_sync_2;
     localparam int DATA_WIDTH = 4;
@@ -25,7 +25,7 @@ module tb_sync_2;
 
     areset: assert property (p_reset)
         else $error("Time: %0t, data_out = %04b, not 0 during reset",
-        $time, data_out)
+        $time, data_out);
 
     property p_2_cycles;
         @(posedge clk) disable iff (!rst_n)
@@ -33,7 +33,7 @@ module tb_sync_2;
     endproperty
     //ask if data changed 2 cycles ago
     a_2_cycles: assert property (p_2_cycles)
-        else $error("Time: &0t, data_out = %04b, not %04b after 2 cycles",
+        else $error("Time: %0t, data_out = %04b, not %04b after 2 cycles",
         $time, data_out, $past(data_in, 2));
 
     //now check for 1 bit changing (graycodes)
@@ -42,9 +42,9 @@ module tb_sync_2;
         $onehot0(data_in ^ $past(data_in));
     endproperty
 
-    a_gray_input: assert property (p_gray_input)
+    a_gray_input: assert property (p_gray_in)
         else $error("Time: %0t, multiple bits changed on data_in from %04b -> %04b",
-        $time, $past(data_in), data_in)
+        $time, $past(data_in), data_in);
 
     initial begin
         $dumpfile("sync_2.vcd");
@@ -57,7 +57,7 @@ module tb_sync_2;
         //check reset thru 2 clocks
 
         @(negedge clk); data_in = 4'b1;
-        repeat (3) @(negedege clk)
+        repeat (3) @(negedge clk);
         //check 3 cycles thru everything, extra pulse for stability
 
         @(negedge clk); data_in = 4'b0011;

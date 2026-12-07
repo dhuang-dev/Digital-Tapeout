@@ -16,6 +16,11 @@ module async_fifo #(
     output logic empty
 );
 
+initial begin
+        if ((FIFO_DEPTH & (FIFO_DEPTH - 1)) != 0 || FIFO_DEPTH < 4)
+            $fatal(1, "FIFO_DEPTH=%0d must be a power of two >= 4", FIFO_DEPTH);
+    end
+
 localparam PTR_WIDTH = $clog2(FIFO_DEPTH);
 
 logic [PTR_WIDTH:0] wr_ptr, rd_ptr;
@@ -26,18 +31,18 @@ assign full = (wr_ptr_gray[PTR_WIDTH] != rd_ptr_gray_synced[PTR_WIDTH]) &&  (wr_
 
 logic [DATA_WIDTH - 1:0] fifo [0: FIFO_DEPTH-1];
 
-sync_2 rd_sync #(
+sync_2 #(
     .DATA_WIDTH(PTR_WIDTH+1)
-)(
+) rd_sync (
     .clk(rd_clk),
     .rst_n(rst_n),
     .data_in(wr_ptr_gray),
     .data_out(wr_ptr_gray_synced)
 );
 
-sync_2 wr_sync #(
+sync_2 #(
     .DATA_WIDTH(PTR_WIDTH+1)
-)(
+) wr_sync (
     .clk(wr_clk),
     .rst_n(rst_n),
     .data_in(rd_ptr_gray),
